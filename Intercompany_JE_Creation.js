@@ -4,6 +4,8 @@
  */
 define(['N/search', 'N/record', 'N/format', 'N/log'], (search, record, format, log) => {
 
+    const DRY_RUN = true; // true = log only, no JE created | false = create JE
+
     const getInputData = () => [1];
 
     const map = () => {
@@ -14,7 +16,7 @@ define(['N/search', 'N/record', 'N/format', 'N/log'], (search, record, format, l
             const fromDate = format.format({ value: from, type: format.Type.DATE });
             const toDate = format.format({ value: to, type: format.Type.DATE });
 
-            log.audit('1. Script Started', { fromDate, toDate, subsidiary: 2 });
+            log.audit('1. Script Started', { fromDate, toDate, subsidiary: 2, dryRun: DRY_RUN });
 
             const column = search.createColumn({
                 name: 'formulanumeric',
@@ -40,6 +42,19 @@ define(['N/search', 'N/record', 'N/format', 'N/log'], (search, record, format, l
 
             if (!amount) {
                 log.audit('Skipped', 'Balance is zero');
+                return;
+            }
+
+            if (DRY_RUN) {
+                log.audit('DRY RUN - Journal Entry NOT created', {
+                    subsidiary: 2,
+                    date: toDate,
+                    memo: `Intercompany COGS Adjustment - ${toDate}`,
+                    lines: [
+                        { account: 417, debit: amount },
+                        { account: 1153, credit: amount }
+                    ]
+                });
                 return;
             }
 
