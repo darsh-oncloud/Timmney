@@ -4,7 +4,7 @@
  */
 define(['N/search', 'N/record', 'N/format', 'N/log'], (search, record, format, log) => {
 
-    const DRY_RUN = true; // true = log only, no JE created | false = create JE
+    const DRY_RUN = false; // true = log only, no JE created | false = create JE
 
     const getInputData = () => [1];
 
